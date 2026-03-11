@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Para Ashley 💕</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Poppins:wght@300;400;500&display=swap');
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{font-family:'Poppins',sans-serif;color:#fff;background:#05001a;}
+
+/* ─── CANVASES FONDO ─── */
+#stars-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+#hearts-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:2;pointer-events:none;}
+#transit-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:500;pointer-events:none;}
+
+/* ─── MÚSICA ─── */
+#music-btn{
+  position:fixed;top:18px;right:18px;z-index:600;
+  width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,77,158,.5);
+  background:rgba(255,77,158,.15);backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;cursor:pointer;transition:.2s;
+}
+#music-btn:hover{background:rgba(255,77,158,.35);transform:scale(1.1);}
+
+/* ─── PÁGINAS ─── */
+.page{
+  position:fixed;top:0;left:0;width:100%;height:100%;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .45s ease;
+}
+.page.active{opacity:1;pointer-events:all;}
+
+/* ─── NAV BOTÓN ─── */
+#nav-btn{
+  position:fixed;bottom:28px;right:24px;z-index:100;
+  display:none;padding:13px 26px;border:none;border-radius:50px;
+  background:linear-gradient(135deg,#ff4d9e,#c94cff);
+  color:#fff;font-family:'Dancing Script',cursive;font-size:1.1rem;
+  cursor:pointer;box-shadow:0 4px 22px rgba(255,77,158,.4);transition:.2s;
+}
+#nav-btn.on{display:block;}
+#nav-btn:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(255,77,158,.6);}
+
+/* ─── BACK BOTÓN ─── */
+#back-btn{
+  position:fixed;bottom:28px;left:24px;z-index:100;
+  display:none;padding:11px 22px;border:1px solid rgba(255,77,158,.4);border-radius:50px;
+  background:rgba(255,77,158,.1);backdrop-filter:blur(8px);
+  color:#ff80bf;font-family:'Dancing Script',cursive;font-size:1rem;
+  cursor:pointer;transition:.2s;
+}
+#back-btn.on{display:block;}
+#back-btn:hover{background:rgba(255,77,158,.25);}
+
+/* ─── PUNTOS PLANETA ─── */
+#progress{
+  position:fixed;bottom:38px;left:50%;transform:translateX(-50%);z-index:100;
+  display:flex;gap:9px;align-items:center;
+}
+.pdot{
+  width:9px;height:9px;border-radius:50%;
+  background:rgba(255,77,158,.25);border:1px solid rgba(255,77,158,.4);transition:.3s;
+}
+.pdot.on{width:13px;height:13px;background:#ff4d9e;box-shadow:0 0 10px #ff4d9e;}
+
+/* ══════════════════════════════════════
+   PÁGINA 0 — CONTRASEÑA
+══════════════════════════════════════ */
+.pass-box{text-align:center;padding:30px 20px;}
+.pass-title{font-family:'Dancing Script',cursive;font-size:2rem;color:#ff80bf;margin-bottom:6px;}
+.pass-sub{color:#9b8fb8;font-size:.82rem;margin-bottom:28px;}
+.pass-dots{display:flex;gap:14px;justify-content:center;margin-bottom:28px;}
+.dot{
+  width:15px;height:15px;border-radius:50%;
+  border:2px solid #ff4d9e;background:transparent;transition:.2s;
+}
+.dot.fill{background:#ff4d9e;box-shadow:0 0 8px #ff4d9e;}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:250px;margin:0 auto;}
+.nb{
+  background:rgba(255,77,158,.1);border:1px solid rgba(255,77,158,.3);border-radius:12px;
+  padding:17px;color:#fff;font-size:1.25rem;cursor:pointer;transition:.15s;
+}
+.nb:hover{background:rgba(255,77,158,.25);transform:scale(1.06);}
+.nb:active{transform:scale(.94);}
+.nb.del{background:rgba(200,80,80,.12);border-color:rgba(200,80,80,.3);color:#ff8080;font-size:.9rem;}
+.pass-err{color:#ff6b6b;font-size:.82rem;margin-top:14px;height:18px;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+
+/* ══════════════════════════════════════
+   PÁGINA 1 — HERO
+══════════════════════════════════════ */
+.hero-wrap{text-align:center;padding:20px;}
+.planet-hero{
+  width:180px;height:180px;border-radius:50%;margin:0 auto 28px;
+  background:radial-gradient(circle at 35% 35%,#ff80bf,#c94cff 50%,#3a0066);
+  box-shadow:0 0 60px rgba(201,76,255,.5),0 0 120px rgba(255,77,158,.3),inset -20px -20px 40px rgba(0,0,0,.5);
+  animation:pfloat 6s ease-in-out infinite;position:relative;
+}
+.planet-hero::after{
+  content:'';position:absolute;top:50%;left:-28%;
+  transform:translateY(-50%) rotate(-20deg);
+  width:156%;height:28%;border:2.5px solid rgba(255,180,255,.25);border-radius:50%;
+}
+@keyframes pfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.hero-name{
+  font-family:'Dancing Script',cursive;font-size:clamp(2.8rem,8vw,5rem);
+  color:#fff;text-shadow:0 0 30px rgba(255,77,158,.7),0 0 60px rgba(255,77,158,.4);
+  animation:glow 3s ease-in-out infinite;line-height:1.1;
+}
+@keyframes glow{
+  0%,100%{text-shadow:0 0 30px rgba(255,77,158,.7),0 0 60px rgba(255,77,158,.4)}
+  50%{text-shadow:0 0 55px rgba(255,77,158,1),0 0 110px rgba(255,77,158,.6),0 0 160px rgba(201,76,255,.4)}
+}
+.hero-sub{font-family:'Dancing Script',cursive;color:#ff80bf;font-size:1.35rem;margin-top:8px;letter-spacing:3px;}
+.hero-desc{color:#c9b8d8;font-size:.88rem;margin-top:14px;max-width:360px;line-height:1.75;}
+
+/* ══════════════════════════════════════
+   PÁGINA 2 — CARTA
+══════════════════════════════════════ */
+.letter-scroll{
+  max-width:580px;width:90%;max-height:78vh;overflow-y:auto;padding:6px;
+  scrollbar-width:thin;scrollbar-color:#ff4d9e transparent;
+}
+.letter-scroll::-webkit-scrollbar{width:4px;}
+.letter-scroll::-webkit-scrollbar-thumb{background:#ff4d9e;border-radius:2px;}
+.envelope-icon{text-align:center;font-size:2.8rem;margin-bottom:18px;animation:eopen .9s ease forwards;}
+@keyframes eopen{from{transform:scale(0) rotate(-12deg);opacity:0}60%{transform:scale(1.1) rotate(2deg);opacity:1}to{transform:scale(1) rotate(0);opacity:1}}
+.letter-card{
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,77,158,.22);
+  border-radius:20px;padding:34px;backdrop-filter:blur(12px);position:relative;overflow:hidden;
+}
+.letter-card::before{content:'❤';position:absolute;top:14px;right:18px;font-size:2rem;opacity:.12;}
+.letter-date{color:#9b8fb8;font-size:.78rem;margin-bottom:18px;font-style:italic;}
+.letter-card p{color:#e8d8f0;line-height:2;font-size:.93rem;margin-bottom:13px;}
+.letter-sig{font-family:'Dancing Script',cursive;font-size:1.8rem;color:#ff4d9e;margin-top:18px;text-align:right;}
+
+/* ══════════════════════════════════════
+   PÁGINA 3 — CONTADOR
+══════════════════════════════════════ */
+.counter-wrap{text-align:center;max-width:580px;width:90%;}
+.sec-title{font-family:'Dancing Script',cursive;font-size:2.2rem;color:#ff80bf;margin-bottom:6px;}
+.sec-sub{color:#9b8fb8;font-size:.82rem;margin-bottom:28px;}
+.c-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;}
+.c-card{
+  background:rgba(255,77,158,.08);border:1px solid rgba(255,77,158,.28);
+  border-radius:18px;padding:22px 18px;min-width:95px;
+  backdrop-filter:blur(10px);transition:.3s;
+}
+.c-card:hover{transform:translateY(-5px);}
+.c-num{font-family:'Dancing Script',cursive;font-size:2.8rem;color:#ff4d9e;line-height:1;text-shadow:0 0 20px rgba(255,77,158,.5);}
+.c-lbl{font-size:.68rem;color:#ff80bf;letter-spacing:2px;text-transform:uppercase;margin-top:5px;}
+.c-note{margin-top:22px;font-family:'Dancing Script',cursive;color:#c994e0;font-size:1.15rem;}
+
+/* ══════════════════════════════════════
+   PÁGINA 4 — JUEGO
+══════════════════════════════════════ */
+.game-wrap{text-align:center;max-width:580px;width:90%;}
+.game-hud{display:flex;justify-content:space-between;padding:0 4px;margin-bottom:10px;}
+.game-hud span{font-family:'Dancing Script',cursive;font-size:1.3rem;color:#ff80bf;}
+.gc-wrap{position:relative;display:inline-block;}
+#game-canvas{
+  border:1px solid rgba(255,77,158,.3);border-radius:16px;
+  background:rgba(5,0,26,.55);backdrop-filter:blur(5px);
+  cursor:none;touch-action:none;display:block;
+}
+#game-ov{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(5,0,26,.88);border-radius:16px;backdrop-filter:blur(8px);
+}
+#game-ov h3{font-family:'Dancing Script',cursive;font-size:2rem;color:#ff4d9e;margin-bottom:10px;}
+#game-ov p{color:#c9b8d8;font-size:.88rem;margin-bottom:20px;line-height:1.6;}
+.play-btn{
+  background:linear-gradient(135deg,#ff4d9e,#c94cff);border:none;border-radius:30px;
+  padding:12px 30px;color:#fff;font-family:'Dancing Script',cursive;font-size:1.2rem;
+  cursor:pointer;transition:.2s;
+}
+.play-btn:hover{transform:scale(1.05);}
+
+/* ══════════════════════════════════════
+   PÁGINA 5 — STITCH
+══════════════════════════════════════ */
+.stitch-wrap{text-align:center;max-width:480px;width:90%;max-height:88vh;overflow-y:auto;}
+#stitch-svg{max-width:290px;max-height:48vh;width:auto;height:auto;filter:drop-shadow(0 0 26px rgba(74,158,255,.6));}
+.sp{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:1000;}
+.stitch-ttl{font-family:'Dancing Script',cursive;font-size:1.85rem;color:#ff80bf;margin-top:18px;}
+.stitch-msg{color:#c9b8d8;font-size:.88rem;margin-top:9px;line-height:1.75;}
+
+/* ── ANIMACIONES GENÉRICAS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ── FONDOS ── -->
+<canvas id="stars-canvas"></canvas>
+<canvas id="hearts-canvas"></canvas>
+<canvas id="transit-canvas"></canvas>
+
+<!-- ── UI FIJA ── -->
+<audio id="bgmusic" src="cancion.mp3" loop preload="auto"></audio>
+<div id="music-btn" title="Música">🎵</div>
+<button id="nav-btn">Siguiente planeta ✨</button>
+<button id="back-btn">← Volver</button>
+<div id="progress"></div>
+
+<!-- ══ PÁGINA 0 — CONTRASEÑA ══ -->
+<div class="page active" id="page-0">
+  <div class="pass-box">
+    <div class="pass-title">🌌 Tu universo te espera</div>
+    <div class="pass-sub">Ingresa el código secreto ✨</div>
+    <div class="pass-dots">
+      <div class="dot" id="pd0"></div><div class="dot" id="pd1"></div>
+      <div class="dot" id="pd2"></div><div class="dot" id="pd3"></div>
+    </div>
+    <div class="numpad">
+      <button class="nb" data-v="1">1</button><button class="nb" data-v="2">2</button><button class="nb" data-v="3">3</button>
+      <button class="nb" data-v="4">4</button><button class="nb" data-v="5">5</button><button class="nb" data-v="6">6</button>
+      <button class="nb" data-v="7">7</button><button class="nb" data-v="8">8</button><button class="nb" data-v="9">9</button>
+      <button class="nb del" data-v="del">⌫</button>
+      <button class="nb" data-v="0">0</button>
+      <button class="nb" data-v="ok" style="font-size:.82rem;color:#ff80bf;">OK ✓</button>
+    </div>
+    <div class="pass-err" id="pass-err"></div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA 1 — HERO ══ -->
+<div class="page" id="page-1">
+  <div class="hero-wrap">
+    <div class="planet-hero"></div>
+    <div class="hero-name">Ashley</div>
+    <div class="hero-sub">✨ mi amor ✨</div>
+    <div class="hero-desc">Bienvenida a tu universo personal.<br/>Cada estrella aquí lleva tu nombre.</div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA 2 — CARTA ══ -->
+<div class="page" id="page-2">
+  <div class="letter-scroll">
+    <div class="envelope-icon">💌</div>
+    <div class="letter-card">
+      <div class="letter-date">En algún rincón del universo, hoy...</div>
+      <p>Mi amor, Ashley,</p>
+      <p>Si pudiera mostrarte cuánto ocupas de mi corazón, necesitaría todo el universo para dibujarlo cada estrella de este cielo tiene tu nombre, y cada constelación cuenta una historia que vivimos juntos.</p>
+      <p>Gracias por llegar a mi vida y llenarlo todo de color, de risa, de ese calor que solo tú sabes dar contigo los días malos se vuelven aventuras, y los buenos se convierten en recuerdos que guardo para siempre.</p>
+      <p>eres mi persona favorita en todo el cosmos no importa cuántos planetas existan, yo siempre volvería a buscarte a ti.</p>
+      <p>Te amo más de lo que las palabras pueden decir, más que las estrellas que puedes contar.</p>
+      <div class="letter-sig">— Tuyo, para siempre 🌹</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA 3 — CONTADOR ══ -->
+<div class="page" id="page-3">
+  <div class="counter-wrap">
+    <div class="sec-title">⏳ Llevamos juntos</div>
+    <div class="sec-sub">Cada segundo a tu lado es un tesoro 💕</div>
+    <div class="c-row">
+      <div class="c-card"><div class="c-num" id="cd">0</div><div class="c-lbl">Días</div></div>
+      <div class="c-card"><div class="c-num" id="ch">0</div><div class="c-lbl">Horas</div></div>
+      <div class="c-card"><div class="c-num" id="cm">0</div><div class="c-lbl">Minutos</div></div>
+      <div class="c-card"><div class="c-num" id="cs">0</div><div class="c-lbl">Segundos</div></div>
+    </div>
+    <div class="c-note">∞ momentos que no cambiaría por nada 💕</div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA 4 — JUEGO ══ -->
+<div class="page" id="page-4">
+  <div class="game-wrap">
+    <div class="sec-title">🎮 Atrapa los corazones</div>
+    <div class="game-hud">
+      <span>❤️ <span id="g-score">0</span></span>
+      <span>⏱ <span id="g-time">30</span>s</span>
+    </div>
+    <div class="gc-wrap">
+      <canvas id="game-canvas" width="320" height="300"></canvas>
+      <div id="game-ov">
+        <h3>🎮 Mini Juego</h3>
+        <p>Mueve el cursor / dedo para atrapar<br/>los corazones que caen ❤️</p>
+        <button class="play-btn" id="play-btn">¡Jugar!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PÁGINA 5 — STITCH ══ -->
+<div class="page" id="page-5">
+  <div class="stitch-wrap">
+    <svg id="stitch-svg" viewBox="0 0 400 540">
+
+      <!-- ══ CUERPO PRINCIPAL ══ -->
+      <ellipse class="sp" cx="200" cy="352" rx="96" ry="98" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Barriga (área más clara) -->
+      <ellipse class="sp" cx="200" cy="358" rx="62" ry="72" stroke="#88ccff" stroke-width="2"/>
+      <!-- Unión cuello-cuerpo -->
+      <path class="sp" d="M142,257 C158,265 178,269 200,269 C222,269 242,265 258,257" stroke="#3a88dd" stroke-width="1.8"/>
+
+      <!-- ══ CABEZA ══ -->
+      <ellipse class="sp" cx="200" cy="168" rx="95" ry="88" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Pelaje punta superior cabeza -->
+      <path class="sp" d="M150,85 C147,76 149,70 154,68" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M165,80 C162,71 165,64 170,62" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M182,78 C180,68 183,61 188,60" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M200,79 L200,67" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M218,78 C220,68 217,61 212,60" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M235,80 C238,71 235,64 230,62" stroke="#4a9eff" stroke-width="1.8"/>
+      <path class="sp" d="M250,85 C253,76 251,70 246,68" stroke="#4a9eff" stroke-width="1.8"/>
+      <!-- Pelaje lateral cabeza izq -->
+      <path class="sp" d="M106,145 C100,138 100,130 105,127" stroke="#3a88dd" stroke-width="1.4"/>
+      <path class="sp" d="M104,165 C97,158 97,150 102,147" stroke="#3a88dd" stroke-width="1.4"/>
+      <!-- Pelaje lateral cabeza der -->
+      <path class="sp" d="M294,145 C300,138 300,130 295,127" stroke="#3a88dd" stroke-width="1.4"/>
+      <path class="sp" d="M296,165 C303,158 303,150 298,147" stroke="#3a88dd" stroke-width="1.4"/>
+
+      <!-- ══ OREJAS ══ -->
+      <!-- Oreja izq — exterior -->
+      <path class="sp" d="M122,92 C108,74 96,46 100,20 C104,4 116,1 124,10 C128,2 136,-2 144,4 C152,10 152,26 146,46 C140,64 134,80 130,92" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Oreja izq — interior rosa -->
+      <path class="sp" d="M124,88 C112,70 104,46 108,24 C112,10 120,8 126,16 C130,8 137,5 143,10 C149,15 148,30 142,50 C137,66 131,78 127,88" stroke="#ff88bb" stroke-width="2"/>
+      <!-- Oreja izq — venas internas -->
+      <path class="sp" d="M125,80 C118,62 114,40 118,24" stroke="#ff6699" stroke-width="1.3"/>
+      <path class="sp" d="M131,80 C130,63 130,42 133,27" stroke="#ff6699" stroke-width="1.3"/>
+      <!-- Oreja izq — pelo borde -->
+      <path class="sp" d="M108,58 C104,52 104,46 108,44" stroke="#4a9eff" stroke-width="1.3"/>
+      <path class="sp" d="M104,76 C100,70 100,64 104,62" stroke="#4a9eff" stroke-width="1.3"/>
+
+      <!-- Oreja der — exterior -->
+      <path class="sp" d="M278,92 C292,74 304,46 300,20 C296,4 284,1 276,10 C272,2 264,-2 256,4 C248,10 248,26 254,46 C260,64 266,80 270,92" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Oreja der — interior rosa -->
+      <path class="sp" d="M276,88 C288,70 296,46 292,24 C288,10 280,8 274,16 C270,8 263,5 257,10 C251,15 252,30 258,50 C263,66 269,78 273,88" stroke="#ff88bb" stroke-width="2"/>
+      <!-- Oreja der — venas internas -->
+      <path class="sp" d="M275,80 C282,62 286,40 282,24" stroke="#ff6699" stroke-width="1.3"/>
+      <path class="sp" d="M269,80 C270,63 270,42 267,27" stroke="#ff6699" stroke-width="1.3"/>
+      <!-- Oreja der — pelo borde -->
+      <path class="sp" d="M292,58 C296,52 296,46 292,44" stroke="#4a9eff" stroke-width="1.3"/>
+      <path class="sp" d="M296,76 C300,70 300,64 296,62" stroke="#4a9eff" stroke-width="1.3"/>
+
+      <!-- ══ MARCAS EN CABEZA (3 manchas) ══ -->
+      <ellipse class="sp" cx="168" cy="88" rx="16" ry="9" transform="rotate(-18,168,88)" stroke="#2255aa" stroke-width="2"/>
+      <ellipse class="sp" cx="200" cy="80" rx="16" ry="9" stroke="#2255aa" stroke-width="2"/>
+      <ellipse class="sp" cx="232" cy="88" rx="16" ry="9" transform="rotate(18,232,88)" stroke="#2255aa" stroke-width="2"/>
+
+      <!-- ══ OJOS ══ -->
+      <!-- Sombra / arco superior ojo izq -->
+      <path class="sp" d="M118,163 C124,147 141,139 159,142 C177,145 187,159 185,175" stroke="#1a2a55" stroke-width="2.2"/>
+      <!-- Esclerótica izq -->
+      <ellipse class="sp" cx="152" cy="164" rx="31" ry="34" stroke="#cce8ff" stroke-width="2.5"/>
+      <!-- Iris izq -->
+      <circle class="sp" cx="155" cy="166" r="22" stroke="#1a3a80" stroke-width="2.5"/>
+      <!-- Pupila izq -->
+      <circle class="sp" cx="157" cy="168" r="13" stroke="#040418" stroke-width="3"/>
+      <!-- Brillo grande izq -->
+      <ellipse class="sp" cx="145" cy="156" rx="8" ry="9" stroke="white" stroke-width="2.5"/>
+      <!-- Brillo pequeño izq -->
+      <circle class="sp" cx="163" cy="175" r="4" stroke="white" stroke-width="2"/>
+      <!-- Brillo reflejo izq -->
+      <ellipse class="sp" cx="152" cy="179" rx="5" ry="3" stroke="rgba(180,225,255,.6)" stroke-width="1.5"/>
+      <!-- Párpado superior izq -->
+      <path class="sp" d="M116,161 C124,148 141,141 159,144 C177,147 187,161 185,173" stroke="#0a1a40" stroke-width="3"/>
+      <!-- Pestañas izq -->
+      <path class="sp" d="M117,163 C110,154 109,145 113,140" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M130,150 C127,140 129,133 134,130" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M147,144 C146,134 148,127 153,125" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M163,144 C164,134 166,128 171,127" stroke="#0a1a40" stroke-width="2"/>
+      <!-- Párpado inferior izq -->
+      <path class="sp" d="M117,167 C119,178 127,186 140,190 C153,194 163,192 170,187" stroke="#1a2a55" stroke-width="1.8"/>
+
+      <!-- Sombra ojo der -->
+      <path class="sp" d="M215,163 C221,147 238,139 256,142 C274,145 284,159 282,175" stroke="#1a2a55" stroke-width="2.2"/>
+      <!-- Esclerótica der -->
+      <ellipse class="sp" cx="248" cy="164" rx="31" ry="34" stroke="#cce8ff" stroke-width="2.5"/>
+      <!-- Iris der -->
+      <circle class="sp" cx="245" cy="166" r="22" stroke="#1a3a80" stroke-width="2.5"/>
+      <!-- Pupila der -->
+      <circle class="sp" cx="243" cy="168" r="13" stroke="#040418" stroke-width="3"/>
+      <!-- Brillo grande der -->
+      <ellipse class="sp" cx="237" cy="156" rx="8" ry="9" stroke="white" stroke-width="2.5"/>
+      <!-- Brillo pequeño der -->
+      <circle class="sp" cx="253" cy="175" r="4" stroke="white" stroke-width="2"/>
+      <!-- Brillo reflejo der -->
+      <ellipse class="sp" cx="248" cy="179" rx="5" ry="3" stroke="rgba(180,225,255,.6)" stroke-width="1.5"/>
+      <!-- Párpado superior der -->
+      <path class="sp" d="M216,161 C224,148 241,141 259,144 C277,147 287,161 285,173" stroke="#0a1a40" stroke-width="3"/>
+      <!-- Pestañas der -->
+      <path class="sp" d="M283,163 C290,154 291,145 287,140" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M270,150 C273,140 271,133 266,130" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M253,144 C254,134 252,127 247,125" stroke="#0a1a40" stroke-width="2"/>
+      <path class="sp" d="M237,144 C236,134 234,128 229,127" stroke="#0a1a40" stroke-width="2"/>
+      <!-- Párpado inferior der -->
+      <path class="sp" d="M283,167 C281,178 273,186 260,190 C247,194 237,192 230,187" stroke="#1a2a55" stroke-width="1.8"/>
+
+      <!-- Cejas -->
+      <path class="sp" d="M120,140 C130,132 145,128 162,133" stroke="#2266bb" stroke-width="2.5"/>
+      <path class="sp" d="M238,133 C255,128 270,132 280,140" stroke="#2266bb" stroke-width="2.5"/>
+
+      <!-- ══ NARIZ ══ -->
+      <ellipse class="sp" cx="200" cy="198" rx="28" ry="18" stroke="#3a7acc" stroke-width="2.8"/>
+      <!-- Ventanas nasales -->
+      <ellipse class="sp" cx="188" cy="202" rx="9" ry="7" stroke="#1a4488" stroke-width="2.2"/>
+      <ellipse class="sp" cx="212" cy="202" rx="9" ry="7" stroke="#1a4488" stroke-width="2.2"/>
+      <!-- Tabique nasal -->
+      <path class="sp" d="M200,191 L200,180" stroke="#3a7acc" stroke-width="2"/>
+      <!-- Filtrum (surco nasal-labial) -->
+      <path class="sp" d="M193,214 C196,219 200,221 200,221 C200,221 204,219 207,214" stroke="#2a55aa" stroke-width="1.6"/>
+
+      <!-- ══ BOCA ══ -->
+      <!-- Contorno boca abierta -->
+      <path class="sp" d="M152,225 C162,218 178,215 200,216 C222,215 238,218 248,225 C248,243 236,263 200,266 C164,263 152,243 152,225Z" stroke="#1a3a6a" stroke-width="2.5"/>
+      <!-- Paladar línea -->
+      <path class="sp" d="M158,230 C170,224 186,222 200,222 C214,222 230,224 242,230" stroke="#4466aa" stroke-width="1.5"/>
+      <!-- Dientes superiores (8) -->
+      <path class="sp" d="M161,228 L159,238 L167,238 L167,228" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M170,225 L168,235 L176,235 L176,225" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M179,223 L178,233 L186,233 L187,223" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M188,222 L187,232 L194,232 L195,222" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M205,222 L206,232 L213,232 L212,222" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M214,223 L215,233 L222,233 L222,223" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M224,225 L225,235 L232,235 L232,225" stroke="white" stroke-width="1.8"/>
+      <path class="sp" d="M233,228 L235,238 L242,238 L240,228" stroke="white" stroke-width="1.8"/>
+      <!-- Línea encía -->
+      <path class="sp" d="M158,238 C173,241 188,242 200,242 C212,242 227,241 242,238" stroke="#cc4466" stroke-width="1.5"/>
+      <!-- Lengua -->
+      <path class="sp" d="M166,249 C175,259 187,265 200,266 C213,265 225,259 234,249" stroke="#ff5577" stroke-width="2.5"/>
+      <!-- División lengua -->
+      <path class="sp" d="M200,243 L200,266" stroke="#dd3355" stroke-width="2"/>
+      <!-- Dientes inferiores -->
+      <path class="sp" d="M172,249 L173,257 M182,252 L183,261 M193,255 L194,263 M207,255 L206,263 M218,252 L217,261 M228,249 L227,257" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>
+
+      <!-- ══ BIGOTES / LÍNEAS MEJILLA ══ -->
+      <path class="sp" d="M100,194 C114,196 130,198 144,200" stroke="#2a5599" stroke-width="2"/>
+      <path class="sp" d="M100,205 C114,205 130,206 144,206" stroke="#2a5599" stroke-width="2"/>
+      <path class="sp" d="M100,216 C114,214 130,213 144,213" stroke="#2a5599" stroke-width="2"/>
+      <path class="sp" d="M300,194 C286,196 270,198 256,200" stroke="#2a5599" stroke-width="2"/>
+      <path class="sp" d="M300,205 C286,205 270,206 256,206" stroke="#2a5599" stroke-width="2"/>
+      <path class="sp" d="M300,216 C286,214 270,213 256,213" stroke="#2a5599" stroke-width="2"/>
+
+      <!-- ══ 4 BRAZOS DE STITCH ══ -->
+      <!-- Brazo izq frontal -->
+      <path class="sp" d="M108,308 C82,294 56,286 42,301 C28,316 38,336 58,335 C70,334 86,324 100,313" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Garras brazo izq frontal (3 garras) -->
+      <path class="sp" d="M42,303 C33,292 24,288 20,295 C16,302 22,310 32,308" stroke="#4a9eff" stroke-width="2.2"/>
+      <path class="sp" d="M40,316 C30,309 22,308 20,315 C18,322 26,328 35,325" stroke="#4a9eff" stroke-width="2.2"/>
+      <path class="sp" d="M44,329 C36,325 29,327 28,334 C27,341 35,345 44,341" stroke="#4a9eff" stroke-width="2.2"/>
+
+      <!-- Brazo der frontal -->
+      <path class="sp" d="M292,308 C318,294 344,286 358,301 C372,316 362,336 342,335 C330,334 314,324 300,313" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Garras brazo der frontal -->
+      <path class="sp" d="M358,303 C367,292 376,288 380,295 C384,302 378,310 368,308" stroke="#4a9eff" stroke-width="2.2"/>
+      <path class="sp" d="M360,316 C370,309 378,308 380,315 C382,322 374,328 365,325" stroke="#4a9eff" stroke-width="2.2"/>
+      <path class="sp" d="M356,329 C364,325 371,327 372,334 C373,341 365,345 356,341" stroke="#4a9eff" stroke-width="2.2"/>
+
+      <!-- Brazo izq trasero -->
+      <path class="sp" d="M114,281 C88,267 64,259 56,272 C48,285 60,299 78,297 C89,296 104,287 114,279" stroke="#3688cc" stroke-width="2.2"/>
+      <!-- Garras brazo izq trasero -->
+      <path class="sp" d="M56,273 C48,264 42,262 40,269 C38,276 44,282 52,280" stroke="#3688cc" stroke-width="1.8"/>
+      <path class="sp" d="M56,283 C48,277 42,277 40,284 C38,291 46,296 54,293" stroke="#3688cc" stroke-width="1.8"/>
+
+      <!-- Brazo der trasero -->
+      <path class="sp" d="M286,281 C312,267 336,259 344,272 C352,285 340,299 322,297 C311,296 296,287 286,279" stroke="#3688cc" stroke-width="2.2"/>
+      <!-- Garras brazo der trasero -->
+      <path class="sp" d="M344,273 C352,264 358,262 360,269 C362,276 356,282 348,280" stroke="#3688cc" stroke-width="1.8"/>
+      <path class="sp" d="M344,283 C352,277 358,277 360,284 C362,291 354,296 346,293" stroke="#3688cc" stroke-width="1.8"/>
+
+      <!-- ══ PIERNAS ══ -->
+      <!-- Pierna izq -->
+      <path class="sp" d="M162,448 C154,463 148,476 144,489 C140,501 143,509 152,508 C160,507 165,499 167,487 C169,475 168,462 165,450" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Pie izq -->
+      <path class="sp" d="M143,491 C133,493 123,489 120,497 C117,505 122,511 132,509 C140,508 147,501 151,495" stroke="#4a9eff" stroke-width="2.5"/>
+      <!-- Garras pie izq (3) -->
+      <path class="sp" d="M120,498 C112,498 108,503 110,510 C112,517 120,519 127,515" stroke="#4a9eff" stroke-width="2"/>
+      <path class="sp" d="M150,509 C146,517 146,525 152,526 C158,527 162,521 160,514" stroke="#4a9eff" stroke-width="2"/>
+      <path class="sp" d="M165,507 C163,515 165,523 171,523 C177,523 179,516 176,509" stroke="#4a9eff" stroke-width="2"/>
+      <!-- Uñas pie izq -->
+      <path class="sp" d="M112,507 C108,504 107,500 110,499" stroke="#2a66bb" stroke-width="1.4"/>
+      <path class="sp" d="M153,522 C150,518 150,514 153,513" stroke="#2a66bb" stroke-width="1.4"/>
+
+      <!-- Pierna der -->
+      <path class="sp" d="M238,448 C246,463 252,476 256,489 C260,501 257,509 248,508 C240,507 235,499 233,487 C231,475 232,462 235,450" stroke="#4a9eff" stroke-width="2.8"/>
+      <!-- Pie der -->
+      <path class="sp" d="M257,491 C267,493 277,489 280,497 C283,505 278,511 268,509 C260,508 253,501 249,495" stroke="#4a9eff" stroke-width="2.5"/>
+      <!-- Garras pie der (3) -->
+      <path class="sp" d="M280,498 C288,498 292,503 290,510 C288,517 280,519 273,515" stroke="#4a9eff" stroke-width="2"/>
+      <path class="sp" d="M250,509 C254,517 254,525 248,526 C242,527 238,521 240,514" stroke="#4a9eff" stroke-width="2"/>
+      <path class="sp" d="M235,507 C237,515 235,523 229,523 C223,523 221,516 224,509" stroke="#4a9eff" stroke-width="2"/>
+      <!-- Uñas pie der -->
+      <path class="sp" d="M288,507 C292,504 293,500 290,499" stroke="#2a66bb" stroke-width="1.4"/>
+      <path class="sp" d="M247,522 C250,518 250,514 247,513" stroke="#2a66bb" stroke-width="1.4"/>
+
+      <!-- ══ COLA ══ -->
+      <path class="sp" d="M200,454 C208,461 216,470 220,480 C224,491 220,499 214,498 C208,497 204,489 200,483 C196,489 192,497 186,498 C180,499 176,491 180,480 C184,470 192,461 200,454Z" stroke="#4a9eff" stroke-width="2.5"/>
+      <!-- Textura cola -->
+      <path class="sp" d="M196,465 C198,472 200,478 200,483" stroke="#3a88dd" stroke-width="1.3"/>
+      <path class="sp" d="M204,465 C202,472 200,478 200,483" stroke="#3a88dd" stroke-width="1.3"/>
+
+      <!-- ══ MARCAS ESPALDA/CUERPO (3 óvalos) ══ -->
+      <ellipse class="sp" cx="200" cy="314" rx="22" ry="13" stroke="#2255aa" stroke-width="2"/>
+      <ellipse class="sp" cx="200" cy="353" rx="20" ry="12" stroke="#2255aa" stroke-width="2"/>
+      <ellipse class="sp" cx="200" cy="389" rx="18" ry="11" stroke="#2255aa" stroke-width="2"/>
+
+      <!-- ══ TEXTURA PELAJE (líneas cortas en el cuerpo) ══ -->
+      <path class="sp" d="M108,307 C105,299 107,293 111,290" stroke="#3688cc" stroke-width="1.3"/>
+      <path class="sp" d="M292,307 C295,299 293,293 289,290" stroke="#3688cc" stroke-width="1.3"/>
+      <path class="sp" d="M116,362 C110,354 110,346 115,343" stroke="#3688cc" stroke-width="1.3"/>
+      <path class="sp" d="M284,362 C290,354 290,346 285,343" stroke="#3688cc" stroke-width="1.3"/>
+      <path class="sp" d="M116,420 C110,413 111,405 116,402" stroke="#3688cc" stroke-width="1.3"/>
+      <path class="sp" d="M284,420 C290,413 289,405 284,402" stroke="#3688cc" stroke-width="1.3"/>
+      <!-- Pelaje pecho/barriga -->
+      <path class="sp" d="M152,338 C148,330 150,324 154,322" stroke="#66aadd" stroke-width="1.2"/>
+      <path class="sp" d="M248,338 C252,330 250,324 246,322" stroke="#66aadd" stroke-width="1.2"/>
+      <path class="sp" d="M155,375 C151,368 153,362 157,360" stroke="#66aadd" stroke-width="1.2"/>
+      <path class="sp" d="M245,375 C249,368 247,362 243,360" stroke="#66aadd" stroke-width="1.2"/>
+
+      <!-- ══ CORAZÓN ROMÁNTICO EN EL PECHO ══ -->
+      <path class="sp" d="M200,336 C200,327 191,318 184,325 C177,332 182,342 200,354 C218,342 223,332 216,325 C209,318 200,327 200,336Z" stroke="#ff4d9e" stroke-width="3"/>
+      <!-- Brillo corazón -->
+      <path class="sp" d="M188,326 C186,322 188,319 191,319" stroke="rgba(255,150,200,.7)" stroke-width="1.5"/>
+
+    </svg>
+    <div class="stitch-ttl"> Ohana significa familia</div>
+    <div class="stitch-msg">Y la familia nunca se abandona ni se olvida.<br/>Igual que mi amor por ti, Ashley. 💗</div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  CONFIGURACIÓN — CAMBIA ESTOS VALORES
+// ════════════════════════════════════════════
+const PASSWORD   = '0101';                  // ← tu contraseña de 4 dígitos
+const LOVE_START = new Date(2026, 0, 1);    // ← año, mes-1, día que empezaron
+
+// ════════════════════════════════════════════
+//  STARS + NEBULA (canvas fondo)
+// ════════════════════════════════════════════
+const SC = document.getElementById('stars-canvas');
+const sc = SC.getContext('2d');
+function rsz(){ SC.width=innerWidth; SC.height=innerHeight; }
+rsz(); addEventListener('resize',rsz);
+
+const STARS=Array.from({length:230},()=>({
+  x:Math.random(), y:Math.random(),
+  r:Math.random()*1.8+.2,
+  a:Math.random(), spd:Math.random()*.006+.001,
+  dir:Math.random()>.5?1:-1
+}));
+const NEBS=[
+  {x:.15,y:.2, r:.22,c:'rgba(201,76,255,.045)'},
+  {x:.82,y:.65,r:.26,c:'rgba(255,77,158,.04)'},
+  {x:.5, y:.9, r:.18,c:'rgba(74,158,255,.04)'},
+  {x:.4, y:.35,r:.15,c:'rgba(255,140,200,.03)'},
+];
+// Small planet decorations
+const BG_PLANETS=[
+  {x:.12,y:.15,r:22,c:'#5522aa',glow:'rgba(85,34,170,.35)'},
+  {x:.88,y:.25,r:14,c:'#aa3366',glow:'rgba(170,51,102,.3)'},
+  {x:.75,y:.82,r:18,c:'#224488',glow:'rgba(34,68,136,.3)'},
+  {x:.22,y:.78,r:10,c:'#448844',glow:'rgba(68,136,68,.25)'},
+];
+(function animS(){
+  sc.clearRect(0,0,SC.width,SC.height);
+  NEBS.forEach(n=>{
+    const g=sc.createRadialGradient(n.x*SC.width,n.y*SC.height,0,n.x*SC.width,n.y*SC.height,n.r*Math.max(SC.width,SC.height));
+    g.addColorStop(0,n.c); g.addColorStop(1,'transparent');
+    sc.fillStyle=g; sc.fillRect(0,0,SC.width,SC.height);
+  });
+  BG_PLANETS.forEach(p=>{
+    const px=p.x*SC.width, py=p.y*SC.height;
+    const g=sc.createRadialGradient(px-p.r*.3,py-p.r*.3,1,px,py,p.r*2.5);
+    g.addColorStop(0,p.glow); g.addColorStop(1,'transparent');
+    sc.fillStyle=g; sc.beginPath(); sc.arc(px,py,p.r*2.5,0,Math.PI*2); sc.fill();
+    sc.beginPath(); sc.arc(px,py,p.r,0,Math.PI*2);
+    sc.fillStyle=p.c; sc.fill();
+  });
+  STARS.forEach(s=>{
+    s.a+=s.spd*s.dir;
+    if(s.a>=1){s.a=1;s.dir=-1;} if(s.a<=.08){s.a=.08;s.dir=1;}
+    sc.beginPath(); sc.arc(s.x*SC.width,s.y*SC.height,s.r,0,Math.PI*2);
+    sc.fillStyle=`rgba(255,255,255,${s.a})`; sc.fill();
+  });
+  requestAnimationFrame(animS);
+})();
+
+// ════════════════════════════════════════════
+//  CORAZONES FLOTANTES
+// ════════════════════════════════════════════
+const HC=document.getElementById('hearts-canvas');
+const hc=HC.getContext('2d');
+function rhc(){ HC.width=innerWidth; HC.height=innerHeight; }
+rhc(); addEventListener('resize',rhc);
+
+function newH(){
+  return{x:Math.random()*HC.width,y:HC.height+20,
+    sz:Math.random()*10+4,spd:Math.random()*.7+.2,
+    a:Math.random()*.4+.08,drift:(Math.random()-.5)*.3,
+    wb:Math.random()*Math.PI*2,wbS:Math.random()*.02+.003};
+}
+const FH=Array.from({length:26},()=>{const h=newH();h.y=Math.random()*HC.height;return h;});
+
+function dHeart(ctx,x,y,s,a,col='#ff4d9e'){
+  ctx.save();ctx.globalAlpha=a;ctx.fillStyle=col;
+  ctx.beginPath();ctx.moveTo(x,y+s*.3);
+  ctx.bezierCurveTo(x,y,x-s,y,x-s,y+s*.4);
+  ctx.bezierCurveTo(x-s,y+s*.8,x,y+s*1.1,x,y+s*1.3);
+  ctx.bezierCurveTo(x,y+s*1.1,x+s,y+s*.8,x+s,y+s*.4);
+  ctx.bezierCurveTo(x+s,y,x,y,x,y+s*.3);
+  ctx.fill();ctx.restore();
+}
+(function animH(){
+  hc.clearRect(0,0,HC.width,HC.height);
+  FH.forEach((h,i)=>{
+    h.wb+=h.wbS; h.x+=h.drift+Math.sin(h.wb)*.3; h.y-=h.spd;
+    dHeart(hc,h.x,h.y,h.sz,h.a);
+    if(h.y<-20) FH[i]=newH();
+  });
+  requestAnimationFrame(animH);
+})();
+
+// Clic — explosión de corazones
+document.addEventListener('click',e=>{
+  if(e.target.matches('.nb,.play-btn,#nav-btn,#back-btn,#music-btn')) return;
+  for(let i=0;i<5;i++){
+    const h=newH();h.x=e.clientX+(Math.random()-.5)*30;h.y=e.clientY;
+    h.spd=Math.random()*2+1.5;h.sz=Math.random()*8+4;h.a=.8;FH.push(h);
+  }
+});
+
+// ════════════════════════════════════════════
+//  MÚSICA — Archivo MP3
+//  Pon tu canción como "cancion.mp3" en la
+//  misma carpeta que este archivo HTML
+// ════════════════════════════════════════════
+const bgMusic = document.getElementById('bgmusic');
+let mPlay = false;
+
+bgMusic.volume = 0.55;
+
+// Fade in al iniciar
+function fadeIn(audio, targetVol, duration){
+  audio.volume = 0;
+  const steps = 40, inc = targetVol / steps, interval = duration / steps;
+  const iv = setInterval(()=>{
+    if(audio.volume + inc >= targetVol){ audio.volume = targetVol; clearInterval(iv); }
+    else audio.volume += inc;
+  }, interval);
+}
+
+function startM(){
+  bgMusic.play().then(()=>{
+    mPlay = true;
+    fadeIn(bgMusic, 0.55, 2000);
+    document.getElementById('music-btn').textContent = '🔊';
+  }).catch(()=>{
+    // El archivo no existe o no se pudo reproducir — silencio
+    document.getElementById('music-btn').textContent = '🎵';
+  });
+}
+
+function stopM(){
+  bgMusic.pause();
+  mPlay = false;
+  document.getElementById('music-btn').textContent = '🎵';
+}
+
+document.getElementById('music-btn').addEventListener('click', ()=> mPlay ? stopM() : startM());
+
+// ════════════════════════════════════════════
+//  CONTRASEÑA
+// ════════════════════════════════════════════
+let pin='';
+const DOTS=[...Array(4)].map((_,i)=>document.getElementById('pd'+i));
+document.querySelectorAll('.nb').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.v;
+  if(v==='del'){pin=pin.slice(0,-1);}
+  else if(v==='ok'){checkPin();}
+  else if(pin.length<4){pin+=v;if(pin.length===4)setTimeout(checkPin,120);}
+  DOTS.forEach((d,i)=>d.classList.toggle('fill',i<pin.length));
+}));
+function checkPin(){
+  if(pin===PASSWORD){ goTo(1); setTimeout(startM,400); }
+  else{
+    const err=document.getElementById('pass-err');
+    err.textContent='❌ Código incorrecto, inténtalo';
+    err.style.animation='none'; setTimeout(()=>{err.style.animation='shake .4s ease';},10);
+    pin=''; DOTS.forEach(d=>d.classList.remove('fill'));
+    setTimeout(()=>err.textContent='',2000);
+  }
+}
+
+// ════════════════════════════════════════════
+//  NAVEGACIÓN & TRANSICIÓN PLANETA-PLANETA
+// ════════════════════════════════════════════
+const PAGES=6;
+let cur=0, inTrans=false;
+
+// Crear puntos
+const prog=document.getElementById('progress');
+for(let i=1;i<PAGES;i++){const d=document.createElement('div');d.className='pdot';d.id='pdot'+i;prog.appendChild(d);}
+
+function updProg(p){for(let i=1;i<PAGES;i++)document.getElementById('pdot'+i).classList.toggle('on',i===p);}
+function updBtns(p){
+  document.getElementById('nav-btn').classList.toggle('on',p>0&&p<PAGES-1);
+  document.getElementById('back-btn').classList.toggle('on',p>1);
+}
+document.getElementById('nav-btn').addEventListener('click',()=>{if(!inTrans&&cur<PAGES-1)goTo(cur+1);});
+document.getElementById('back-btn').addEventListener('click',()=>{if(!inTrans&&cur>1)goTo(cur-1);});
+
+function goTo(target){
+  if(inTrans)return; inTrans=true;
+  const from=cur; cur=target;
+  updProg(target); updBtns(target);
+  if(from===0){
+    document.getElementById('page-0').classList.remove('active');
+    setTimeout(()=>{ document.getElementById('page-'+target).classList.add('active'); inTrans=false; onEnter(target); },400);
+    return;
+  }
+  // Transición planeta
+  document.getElementById('page-'+from).classList.remove('active');
+  planetJump(()=>{ document.getElementById('page-'+target).classList.add('active'); inTrans=false; onEnter(target); });
+}
+
+// ── Canvas de transición ──
+const TC=document.getElementById('transit-canvas');
+const tc=TC.getContext('2d');
+function rtc(){TC.width=innerWidth;TC.height=innerHeight;} rtc(); addEventListener('resize',rtc);
+
+function eio(t){return t<.5?2*t*t:-1+(4-2*t)*t;}
+
+function planetJump(cb){
+  const W=TC.width,H=TC.height,start=performance.now(),dur=1350;
+  function frame(now){
+    const t=Math.min((now-start)/dur,1),e=eio(t);
+    tc.clearRect(0,0,W,H);
+    const sx=W*.08,ex=W*.92,arcH=H*.38;
+    const px=sx+(ex-sx)*e, py=H*.78-Math.sin(e*Math.PI)*arcH;
+    // Estela
+    for(let i=1;i<=9;i++){
+      const te=Math.max(0,e-i*.055),ee=eio(Math.min(te,1));
+      const tx=sx+(ex-sx)*ee, ty=H*.78-Math.sin(ee*Math.PI)*arcH;
+      tc.save();tc.globalAlpha=(1-i/9)*.28;
+      miniStitch(tc,tx,ty,17);tc.restore();
+    }
+    // Chispas
+    for(let i=0;i<7;i++){
+      const ang=(i/7)*Math.PI*2+(now-start)*.003;
+      const d=22+Math.sin((now-start)*.01+i)*7;
+      tc.beginPath();tc.arc(px+Math.cos(ang)*d,py+Math.sin(ang)*d*.5,2,0,Math.PI*2);
+      tc.fillStyle=i%2?'#ff4d9e':'#c94cff';tc.globalAlpha=.65*(1-e*.3);tc.fill();
+    }
+    // Stitch principal
+    tc.save();tc.globalAlpha=1;
+    tc.translate(px,py);tc.scale(1,1+Math.sin(e*Math.PI)*.14);
+    miniStitch(tc,0,0,26);tc.restore();
+    t<1?requestAnimationFrame(frame):(tc.clearRect(0,0,W,H),cb());
+  }
+  requestAnimationFrame(frame);
+}
+
+function miniStitch(ctx,x,y,sz){
+  ctx.save();ctx.translate(x,y);
+  // cuerpo
+  ctx.beginPath();ctx.ellipse(0,sz*.3,sz*.52,sz*.42,0,0,Math.PI*2);ctx.fillStyle='#2a6acc';ctx.fill();
+  // cabeza
+  ctx.beginPath();ctx.ellipse(0,-sz*.18,sz*.62,sz*.52,0,0,Math.PI*2);ctx.fillStyle='#4a9eff';ctx.fill();
+  // orejas
+  ctx.beginPath();ctx.ellipse(-sz*.48,-sz*.58,sz*.16,sz*.28,-.4,0,Math.PI*2);ctx.fillStyle='#4a9eff';ctx.fill();
+  ctx.beginPath();ctx.ellipse(sz*.48,-sz*.58,sz*.16,sz*.28,.4,0,Math.PI*2);ctx.fill();
+  // ojos
+  ctx.beginPath();ctx.ellipse(-sz*.21,-sz*.23,sz*.15,sz*.17,0,0,Math.PI*2);ctx.fillStyle='#1a2a4e';ctx.fill();
+  ctx.beginPath();ctx.ellipse(sz*.21,-sz*.23,sz*.15,sz*.17,0,0,Math.PI*2);ctx.fill();
+  // brillo ojos
+  ctx.beginPath();ctx.arc(-sz*.27,-sz*.3,sz*.055,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();
+  ctx.beginPath();ctx.arc(sz*.15,-sz*.3,sz*.055,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function onEnter(p){
+  if(p===3) startCounter();
+  if(p===5) animStitch();
+}
+
+// ════════════════════════════════════════════
+//  CONTADOR
+// ════════════════════════════════════════════
+let cIv=null;
+function startCounter(){ updC(); if(cIv)clearInterval(cIv); cIv=setInterval(updC,1000); }
+function updC(){
+  const diff=Date.now()-LOVE_START.getTime(); if(diff<0)return;
+  const s=Math.floor(diff/1000),m=Math.floor(s/60),h=Math.floor(m/60),d=Math.floor(h/24);
+  document.getElementById('cd').textContent=d;
+  document.getElementById('ch').textContent=h%24;
+  document.getElementById('cm').textContent=m%60;
+  document.getElementById('cs').textContent=s%60;
+}
+
+// ════════════════════════════════════════════
+//  MINI JUEGO
+// ════════════════════════════════════════════
+const GC=document.getElementById('game-canvas');
+const gc=GC.getContext('2d');
+let gRun=false,gScore=0,gTime=30,gTIv=null,gHearts=[],bX=GC.width/2;
+const BW=52,BH=20;
+
+function spawnGH(){
+  gHearts.push({x:Math.random()*(GC.width-24)+12,y:-18,sz:Math.random()*10+7,spd:Math.random()*1.6+1.1,caught:false,a:1});
+}
+
+(function gameLoop(){
+  if(gRun){
+    gc.clearRect(0,0,GC.width,GC.height);
+    // Spawn
+    if(Math.random()<.038) spawnGH();
+    // Basket
+    gc.save();
+    gc.strokeStyle='#ff4d9e';gc.lineWidth=2;gc.fillStyle='rgba(255,77,158,.22)';
+    const bY=GC.height-BH-12;
+    gc.beginPath();
+    if(gc.roundRect) gc.roundRect(bX-BW/2,bY,BW,BH,10); else gc.rect(bX-BW/2,bY,BW,BH);
+    gc.fill();gc.stroke();
+    gc.font='15px Arial';gc.textAlign='center';gc.fillStyle='#ff4d9e';
+    gc.fillText('❤',bX,GC.height-14);
+    gc.restore();
+    // Hearts
+    gHearts.forEach(h=>{
+      if(h.caught){h.y-=2;h.a-=.055;dHeart(gc,h.x,h.y,h.sz,h.a,'#ffb3d9');return;}
+      h.y+=h.spd;
+      if(h.y+h.sz*1.3>bY&&h.y<bY+BH&&h.x>bX-BW/2&&h.x<bX+BW/2){
+        h.caught=true;gScore++;document.getElementById('g-score').textContent=gScore;
+        for(let i=0;i<4;i++){const fh=newH();fh.x=h.x;fh.y=h.y;fh.spd=3;fh.sz=7;fh.a=.9;FH.push(fh);}
+      }
+      dHeart(gc,h.x,h.y,h.sz,1);
+    });
+    gHearts=gHearts.filter(h=>h.y<GC.height+30&&h.a>0);
+  }
+  requestAnimationFrame(gameLoop);
+})();
+
+function startGame(){
+  gScore=0;gTime=30;gHearts=[];gRun=true;
+  document.getElementById('game-ov').style.display='none';
+  document.getElementById('g-score').textContent='0';
+  document.getElementById('g-time').textContent='30';
+  if(gTIv)clearInterval(gTIv);
+  gTIv=setInterval(()=>{
+    gTime--;document.getElementById('g-time').textContent=gTime;
+    if(gTime<=0){clearInterval(gTIv);endGame();}
+  },1000);
+}
+function endGame(){
+  gRun=false;
+  const ov=document.getElementById('game-ov');ov.style.display='flex';
+  const msg=gScore<5?'¡Sigue intentando! 💪':gScore<12?'¡Muy bien! 💕':gScore<20?'¡Increíble! 🌟':'¡Eres una campeona! 👑';
+  ov.innerHTML=`<h3>🎉 ¡Tiempo!</h3><p>Atrapaste <strong style="color:#ff4d9e">${gScore}</strong> corazones<br/>${msg}</p><button class="play-btn" id="play-btn">¡Otra vez!</button>`;
+  document.getElementById('play-btn').addEventListener('click',startGame);
+}
+document.getElementById('play-btn').addEventListener('click',startGame);
+
+GC.addEventListener('mousemove',e=>{
+  const r=GC.getBoundingClientRect(),scale=GC.width/r.width;
+  bX=Math.max(BW/2,Math.min(GC.width-BW/2,(e.clientX-r.left)*scale));
+});
+GC.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  const r=GC.getBoundingClientRect(),scale=GC.width/r.width;
+  bX=Math.max(BW/2,Math.min(GC.width-BW/2,(e.touches[0].clientX-r.left)*scale));
+},{passive:false});
+
+// Responsive game canvas
+function rGame(){const mw=Math.min(innerWidth*.88,380);const s=mw/320;GC.style.width=(320*s)+'px';GC.style.height=(300*s)+'px';}
+rGame();addEventListener('resize',rGame);
+
+// ════════════════════════════════════════════
+//  STITCH — animación de dibujado
+// ════════════════════════════════════════════
+function animStitch(){
+  document.querySelectorAll('.sp').forEach((p,i)=>{
+    let len;try{len=p.getTotalLength();}catch(e){len=600;}
+    p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+    p.style.transition=`stroke-dashoffset .75s ease ${i*.22}s`;
+    setTimeout(()=>p.style.strokeDashoffset='0',60);
+  });
+}
+</script>
+</body>
+</html>
